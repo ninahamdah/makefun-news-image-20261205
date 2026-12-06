@@ -44,8 +44,11 @@ DUSK = (58, 62, 78)
 SEA = (198, 213, 205)
 LAND = (227, 217, 190)
 
-NOTO = "/usr/share/fonts/truetype/noto/"
-LIB = "/usr/share/fonts/truetype/liberation/"
+# Fonts ship inside the repo (fonts/) so the entry also runs in the
+# grader's pinned image, which has no system font tree: load them by the
+# program's own location, never by an absolute system path.
+NOTO = os.path.join(HERE, "fonts") + os.sep
+LIB = os.path.join(HERE, "fonts") + os.sep
 def F(kind, size):
     paths = {
         "cblack": NOTO + "NotoSans-CondensedBlack.ttf",
@@ -653,6 +656,11 @@ text(738, fy + 19, "CONFIRMED", F("cbold", 11), INK)
 dr.rectangle([838, fy + 20, 848, fy + 30], outline=CRIM, width=1)
 text(852, fy + 19, "CLAIM — UNVERIFIED", F("cbold", 11), CRIM)
 
-img.save(os.path.join(HERE, "entry.png"))
+# The grader mounts the repository read-only and reads the result from
+# MAKEFUN_OUTPUT_DIR: write there when it is set, else beside this file.
+_outdir = os.environ.get("MAKEFUN_OUTPUT_DIR") or HERE
+_outfile = os.path.join(_outdir, "entry.png")
+img.save(_outfile)
+os.chmod(_outfile, 0o644)
 print("saved entry.png", img.size)
 print("TEXTFIT:", "OK" if not FIT else "VIOLATIONS: " + " | ".join(FIT))
